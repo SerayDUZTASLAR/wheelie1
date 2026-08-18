@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Teker & Viraj Telemetrisi (Yatay)</title>
+  <style>
+    :root {
+      --bg-color: #0b0e14;
+      --card-bg: #161b22;
+      --pitch-color: #00ffcc;
+      --roll-color: #ff5533;
+      --text-main: #ffffff;
+      --text-muted: #8b949e;
+      --border-color: #30363d;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Telemetry Grid (Yatay Ekran için Yan Yana) */
+    .telemetry-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 10px 0;
+    }
+
+    .telemetry-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .telemetry-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .telemetry-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .telemetry-value {
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pitch-card .telemetry-value {
+      color: var(--pitch-color);
+      text-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+    }
+
+    .roll-card .telemetry-value {
+      color: var(--roll-color);
+      text-shadow: 0 0 15px rgba(255, 85, 51, 0.2);
+    }
+
+    .telemetry-subtext {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Widgets */
+    .widget-box {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      border: 2px dashed var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .indicator-line {
+      width: 50px;
+      height: 5px;
+      border-radius: 3px;
+      position: absolute;
+      transform-origin: center center;
+      transition: transform 0.05s ease-out;
+    }
+
+    .pitch-indicator {
+      background: var(--pitch-color);
+      box-shadow: 0 0 10px var(--pitch-color);
+    }
+
+    .roll-indicator {
+      background: var(--roll-color);
+      box-shadow: 0 0 10px var(--roll-color);
+    }
+
+    .widget-center {
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    /* Controls & Records Panel */
+    .bottom-section {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .control-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-main {
+      border-color: var(--pitch-color);
+      color: var(--pitch-color);
+    }
+
+    .btn-danger {
+      border-color: #ff3366;
+      color: #ff3366;
+    }
+
+    .records-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .record-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .record-card.pitch-rec { border-color: rgba(0, 255, 204, 0.3); }
+    .record-card.roll-rec { border-color: rgba(255, 85, 51, 0.3); }
+
+    .record-label {
+      font-size: 9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .record-value {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .record-date {
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="title">YATAY TELEMETRİ PANOLARI</div>
+    <div style="font-size: 10px; color: var(--pitch-color); font-weight: bold;">[ HORIZONTAL MODE ]</div>
+  </div>
+
+  <!-- Telemetri Kartları (Yatayda Yan Yana) -->
+  <div class="telemetry-container">
+    <!-- TEKER (PITCH) -->
+    <div class="telemetry-card pitch-card">
+      <div class="telemetry-info">
+        <div class="telemetry-label">Teker Açısı</div>
+        <div class="telemetry-value" id="currentPitch">0°</div>
+        <div class="telemetry-subtext">ANLIK PITCH</div>
+      </div>
+      <div class="widget-box">
+        <div class="widget-center"></div>
+        <div class="indicator-line pitch-indicator" id="pitchIndicator"></div>
+      </div>
+    </div>
+
+    <!-- VİRAJ (ROLL) -->
+    <div class="telemetry-card roll-card">
+      <div class="telemetry-info">
+        <div class="telemetry-label">Viraj Yatış Açısı</div>
+        <div class="telemetry-value" id="currentRoll">0°</div>
+        <div class="telemetry-subtext">ANLIK ROLL</div>
+      </div>
+      <div class="widget-box">
+        <div class="widget-center"></div>
+        <div class="indicator-line roll-indicator" id="rollIndicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alt Panel: Butonlar ve Rekorlar -->
+  <div class="bottom-section">
+    <div class="control-buttons">
+      <button class="btn btn-main" id="startBtn" onclick="handleStartOrCalibrate()">BAŞLAT</button>
+      <button class="btn btn-danger" onclick="resetRecords()">Sıfırla</button>
+    </div>
+
+    <div class="records-grid">
+      <div class="record-card pitch-rec">
+        <div class="record-label">Maks. Teker</div>
+        <div class="record-value" style="color: var(--pitch-color);" id="maxPitch">0°</div>
+        <div class="record-date" id="maxPitchDate">--:--</div>
+      </div>
+      <div class="record-card roll-rec">
+        <div class="record-label">Maks. Viraj</div>
+        <div class="record-value" style="color: var(--roll-color);" id="maxRoll">0°</div>
+        <div class="record-date" id="maxRollDate">--:--</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let isRunning = false;
+    let pitchOffset = 0;
+    let rollOffset = 0;
+
+    let maxPitchVal = 0;
+    let maxRollVal = 0;
+
+    window.addEventListener('load', () => {
+      const savedPitch = localStorage.getItem('maxPitchVal_h');
+      const savedPitchDate = localStorage.getItem('maxPitchDate_h');
+      const savedRoll = localStorage.getItem('maxRollVal_h');
+      const savedRollDate = localStorage.getItem('maxRollDate_h');
+
+      if (savedPitch) {
+        maxPitchVal = parseInt(savedPitch);
+        document.getElementById('maxPitch').innerText = maxPitchVal + '°';
+        document.getElementById('maxPitchDate').innerText = savedPitchDate || '';
+      }
+      if (savedRoll) {
+        maxRollVal = parseInt(savedRoll);
+        document.getElementById('maxRoll').innerText = savedRollDate || '';
+        document.getElementById('maxRoll').innerText = maxRollVal + '°';
+      }
+    });
+
+    function handleStartOrCalibrate() {
+      if (!isRunning) {
+        requestSensorPermission();
+      } else {
+        calibrate();
+      }
+    }
+
+    function requestSensorPermission() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+          .then(state => {
+            if (state === 'granted') {
+              startTracking();
+            } else {
+              alert('Sensör izni verilmedi.');
+            }
+          })
+          .catch(console.error);
+      } else {
+        startTracking();
+      }
+    }
+
+    function startTracking() {
+      window.addEventListener('deviceorientation', handleOrientation);
+      isRunning = true;
+      const btn = document.getElementById('startBtn');
+      btn.innerText = "KALİBRE ET";
+    }
+
+    function handleOrientation(event) {
+      // TELEFON YATAY (LANDSCAPE) TUTULDUĞUNDA:
+      // gamma ekseni -> Ön-Arka Eğim (Pitch / Teker)
+      // beta ekseni  -> Sağ-Sol Eğim (Roll / Viraj)
+      
+      let rawPitch = Math.abs(event.gamma || 0); // Yatay tutuşta ön kalkınca gamma değişir
+      let rawRoll = event.beta || 0;
+
+      let calcPitch = Math.round(rawPitch - pitchOffset);
+      let calcRoll = Math.abs(Math.round(rawRoll - rollOffset));
+
+      if (calcPitch < 0) calcPitch = 0;
+
+      document.getElementById('currentPitch').innerText = calcPitch + '°';
+      document.getElementById('currentRoll').innerText = calcRoll + '°';
+
+      document.getElementById('pitchIndicator').style.transform = `rotate(${-calcPitch}deg)`;
+      document.getElementById('rollIndicator').style.transform = `rotate(${rawRoll - rollOffset}deg)`;
+
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + 
+                      now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+      if (calcPitch > maxPitchVal) {
+        maxPitchVal = calcPitch;
+        document.getElementById('maxPitch').innerText = maxPitchVal + '°';
+        document.getElementById('maxPitchDate').innerText = timeStr;
+        localStorage.setItem('maxPitchVal_h', maxPitchVal);
+        localStorage.setItem('maxPitchDate_h', timeStr);
+      }
+
+      if (calcRoll > maxRollVal) {
+        maxRollVal = calcRoll;
+        document.getElementById('maxRoll').innerText = maxRollVal + '°';
+        document.getElementById('maxRollDate').innerText = timeStr;
+        localStorage.setItem('maxRollVal_h', maxRollVal);
+        localStorage.setItem('maxRollDate_h', timeStr);
+      }
+    }
+
+    function calibrate() {
+      const tempHandler = (e) => {
+        pitchOffset = Math.abs(e.gamma || 0);
+        rollOffset = e.beta || 0;
+        window.removeEventListener('deviceorientation', tempHandler);
+      };
+      window.addEventListener('deviceorientation', tempHandler);
+    }
+
+    function resetRecords() {
+      if (confirm("Rekor verilerini silmek istiyor musunuz?")) {
+        maxPitchVal = 0;
+        maxRollVal = 0;
+        localStorage.removeItem('maxPitchVal_h');
+        localStorage.removeItem('maxPitchDate_h');
+        localStorage.removeItem('maxRollVal_h');
+        localStorage.removeItem('maxRollDate_h');
+
+        document.getElementById('maxPitch').innerText = '0°';
+        document.getElementById('maxPitchDate').innerText = '--:--';
+        document.getElementById('maxRoll').innerText = '0°';
+        document.getElementById('maxRollDate').innerText = '--:--';
+      }
+    }
+  </script>
+</body>
+</html>
